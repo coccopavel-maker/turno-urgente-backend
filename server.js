@@ -132,10 +132,10 @@ app.post('/auth/register', h(async (req, res) => {
   const email = normEmail(fields.email);
   if (!email || !fields.id || !fields.role) return res.status(400).json({ error: 'faltan datos' });
   if (!password || String(password).length < 6) {
-    return res.status(400).json({ error: 'La contraseña debe tener al menos 6 caracteres.' });
+    return res.status(400).json({ error: 'La contraseÃ±a debe tener al menos 6 caracteres.' });
   }
   const exists = await dbFindByEmail('profiles', email);
-  if (exists) return res.status(409).json({ error: 'Ya existe una cuenta con ese email. Inicia sesión.' });
+  if (exists) return res.status(409).json({ error: 'Ya existe una cuenta con ese email. Inicia sesiÃ³n.' });
   const salt = crypto.randomBytes(16).toString('hex');
   const profile = Object.assign({}, fields, {
     email,
@@ -150,7 +150,7 @@ app.post('/auth/login', h(async (req, res) => {
   if (!checkSecret(req, res)) return;
   const email = normEmail((req.body || {}).email);
   const password = (req.body || {}).password;
-  if (!email || !password) return res.status(400).json({ error: 'Escribe tu email y tu contraseña.' });
+  if (!email || !password) return res.status(400).json({ error: 'Escribe tu email y tu contraseÃ±a.' });
   if (tooManyAttempts(email)) {
     return res.status(429).json({ error: 'Demasiados intentos. Espera unos minutos y vuelve a probar.' });
   }
@@ -163,7 +163,7 @@ app.post('/auth/login', h(async (req, res) => {
   }
   if (!ok) {
     noteFailedAttempt(email);
-    return res.status(401).json({ error: 'Email o contraseña incorrectos.' });
+    return res.status(401).json({ error: 'Email o contraseÃ±a incorrectos.' });
   }
   res.json(publicProfile(p));
 }));
@@ -239,7 +239,7 @@ app.post('/ratings', h(async (req, res) => {
   const offer = offerId ? await dbGet('offers', String(offerId)) : null;
   if (!offer) return res.status(404).json({ error: 'turno no encontrado' });
   if (offer.status !== 'aceptada') return res.status(400).json({ error: 'Solo se pueden valorar turnos aceptados.' });
-  if (offer.endsAt && Date.now() < offer.endsAt) return res.status(400).json({ error: 'El turno aún no ha terminado.' });
+  if (offer.endsAt && Date.now() < offer.endsAt) return res.status(400).json({ error: 'El turno aÃºn no ha terminado.' });
   let toId, fromRole, fromNombre;
   if (fromId === offer.workerId) { toId = offer.hosteleroId; fromRole = 'trabajador'; fromNombre = offer.workerNombre; }
   else if (fromId === offer.hosteleroId) { toId = offer.workerId; fromRole = 'hostelero'; fromNombre = offer.local || offer.hosteleroNombre; }
@@ -247,7 +247,7 @@ app.post('/ratings', h(async (req, res) => {
   const clean = {};
   for (const k of CRITERIOS[fromRole]) {
     const n = Number((scores || {})[k]);
-    if (!Number.isInteger(n) || n < 1 || n > 5) return res.status(400).json({ error: 'Puntúa las 5 preguntas de 1 a 5 estrellas.' });
+    if (!Number.isInteger(n) || n < 1 || n > 5) return res.status(400).json({ error: 'PuntÃºa las 5 preguntas de 1 a 5 estrellas.' });
     clean[k] = n;
   }
   const id = offer.id + ':' + fromId;
@@ -440,8 +440,8 @@ async function checkShiftEnds() {
         if (await dbGet('ratings', o.id + ':' + who.id)) continue; /* ya lo valoro */
         const prof = await dbGet('profiles', String(who.id));
         if (!prof || !prof.email) continue;
-        const asunto = 'Ha terminado el turno: valóralo';
-        const cuerpo = `El turno con ${who.otro} (${o.desde}–${o.hasta}) ha terminado. Entra en Turno Urgente y deja tu valoración: son 10 segundos y ayuda a toda la comunidad.`;
+        const asunto = 'Ha terminado el turno: valÃ³ralo';
+        const cuerpo = `El turno con ${who.otro} (${o.desde}â€“${o.hasta}) ha terminado. Entra en Turno Urgente y deja tu valoraciÃ³n: son 10 segundos y ayuda a toda la comunidad.`;
         const enlace = `${APP_URL}/?valorar=${encodeURIComponent(o.id)}`;
         await dbPut('notifications', 'fin-' + o.id + '-' + who.id, {
           id: 'fin-' + o.id + '-' + who.id, para: prof.email, asunto, cuerpo, createdAt: Date.now(), leida: false,
