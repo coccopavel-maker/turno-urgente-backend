@@ -177,6 +177,22 @@ app.get('/profiles/:id', h(async (req, res) => {
   res.json(publicProfile(p));
 }));
 
+/* ---------------- editar datos del perfil (local del hostelero, etc.) ---------------- */
+
+const PERFIL_EDITABLE = ['local', 'zona', 'tipo', 'direccion', 'telefono', 'descripcion'];
+app.patch('/profiles/:id', h(async (req, res) => {
+  if (!checkSecret(req, res)) return;
+  const prof = await dbGet('profiles', String(req.params.id));
+  if (!prof) return res.status(404).json({ error: 'no encontrado' });
+  const body = req.body || {};
+  const upd = Object.assign({}, prof);
+  for (const k of PERFIL_EDITABLE) {
+    if (typeof body[k] === 'string') upd[k] = body[k].trim().slice(0, 400);
+  }
+  await dbPut('profiles', String(req.params.id), upd);
+  res.json(publicProfile(upd));
+}));
+
 /* ---------------- fotos de perfil ---------------- */
 
 /* la app reduce la foto a 256x256 (unos 15-30 KB) antes de subirla */
